@@ -1,41 +1,50 @@
-# Il Coralliere — sito vetrina
+# Il Coralliere — sito vetrina (versione 2, "Le stanze")
 
 Sito statico per il brand di gioielli **Il Coralliere**: corallo rosso del Mediterraneo, zaffiri, smeraldi, oro e argento.
 Funziona su GitHub Pages senza server e senza fasi di build.
 
-## Cosa contiene
+## Come è fatto
 
-| Sezione | Cosa fa |
-|---|---|
-| **Apertura** | Fondale animato: colonie di corallo che crescono, polipi bianchi che si aprono (e si ritirano quando la torcia passa vicino), neve marina, raggi di luce e una torcia da sub che segue il cursore. |
-| **Collezioni** | Gioielli divisi per categoria (anelli, collane, orecchini, bracciali, ciondoli, spille) con filtro per materiale. Un clic apre il visore a schermo intero, dove si sfogliano i gioielli con frecce, miniature, tastiera (← →) o con il dito. |
-| **La storia** | Chi è il Coralliere, le cinque fasi di lavorazione (scorrono in orizzontale su schermi larghi) e le tappe, con un ramo di corallo che cresce mentre scorri. |
-| **Su misura** | Configuratore in 5 passaggi con anteprima del gioiello che cambia dal vivo. All'invio crea una scheda PDF e la manda per email al laboratorio, con allegato. Chi invia può scaricare la propria copia. |
-| **Contatti** | Email, telefono, WhatsApp, indirizzo, orari e social. |
+Non è una pagina lunga da scorrere: è un'esperienza a **stanze** a tutto schermo, con un unico palcoscenico 3D (three.js) dietro a tutte.
+
+| Stanza | Indirizzo | Cosa succede |
+|---|---|---|
+| **Soglia** | `#/` | Un ramo di corallo in 3D cresce davanti a te. Scorri o clicca per entrare. |
+| **Collezioni** | `#/anelli`, `#/collane`, `#/orecchini`, `#/bracciali`, `#/ciondoli`, `#/spille` | Ogni categoria è una stanza. Il gioiello è in 3D: si trascina per ruotarlo, si sfoglia con la rotella, le frecce, la tastiera o il dito. Arrivati all'ultimo pezzo si passa da soli alla collezione successiva. "Scopri il gioiello" apre la scheda con descrizione e dettagli. Ogni gioiello ha il suo indirizzo, ad esempio `#/anelli/scoglio`. |
+| **Su misura** | `#/su-misura` | Il configuratore costruisce il gioiello in 3D mentre scegli. All'invio crea un PDF con la foto del modello 3D e lo manda per email al laboratorio. |
+| **La bottega** | `#/bottega` | Storia, fasi di lavorazione e tappe: il ramo di corallo cresce mentre leggi. |
+| **Contatti** | `#/contatti` | Email, telefono, WhatsApp, indirizzo, orari, social. |
+
+**Il menu** apre un indice a tutto schermo: passando sopra una collezione, il suo gioiello appare in anteprima.
+**Il velo**: ogni cambio di stanza passa attraverso un velo blu profondo che parte dal punto in cui hai cliccato, con un bordo di corallo incandescente, e si riapre sulla nuova stanza.
+
+Il tasto "Indietro" del browser funziona, e ogni stanza ha un indirizzo che si può condividere.
 
 ## Struttura
 
 ```
 index.html
 css/style.css
-js/config.js      ← email per le richieste, contatti, social
-js/data.js        ← catalogo, storia, fasi, tappe (tutti i testi)
-js/art.js         ← disegni SVG dei gioielli (usati finché non ci sono foto)
-js/fondale.js     ← animazione dell'apertura
-js/main.js        ← collezioni, visore, storia, contatti, animazioni
-js/su-misura.js   ← configuratore, PDF, invio email
-assets/fonts/     ← Bodoni Moda e Jost (ospitati in locale)
-assets/vendor/    ← GSAP, ScrollTrigger, Flip, Lenis, jsPDF
-assets/img/gioielli/  ← qui vanno le foto dei gioielli
+js/config.js       ← email per le richieste, contatti, social
+js/data.js         ← catalogo, storia, fasi, tappe (tutti i testi)
+js/app.js          ← regia: stanze, menu, velo, navigazione
+js/palco.js        ← palcoscenico 3D (luci, rotazione, foto per il PDF)
+js/gioielli3d.js   ← costruzione dei gioielli in 3D
+js/velo.js         ← lo shader del velo di transizione
+js/misura.js       ← configuratore, PDF ed email
+js/art.js          ← disegni SVG di riserva (per i browser senza WebGL)
+assets/vendor/     ← three.js, GSAP, jsPDF
+assets/fonts/      ← Bodoni Moda e Jost (ospitati in locale)
 ```
 
 ## Pubblicazione su GitHub Pages
 
 1. Carica tutto il contenuto della cartella nella radice del repository (deve esserci `index.html` in cima).
-2. Su GitHub: **Settings → Pages → Build and deployment → Source: Deploy from a branch**, scegli `main` e la cartella `/ (root)`, poi **Save**.
-3. Dopo un minuto il sito è online all'indirizzo `https://NOMEUTENTE.github.io/NOMEREPOSITORY/`.
+   Se il repository contiene già la prima versione, cancella i vecchi file o sostituiscili: le cartelle `css`, `js` e `assets` hanno file nuovi.
+2. **Settings → Pages → Build and deployment → Source: Deploy from a branch**, branch `main`, cartella `/ (root)`, **Save**.
+3. Dopo un paio di minuti il sito è online su `https://NOMEUTENTE.github.io/NOMEREPOSITORY/`.
 
-Per provarlo sul computer prima di pubblicarlo serve un piccolo server locale (aprendo `index.html` con doppio clic alcuni browser bloccano il PDF):
+Il sito usa moduli JavaScript: per provarlo sul computer serve un piccolo server locale (aprendo `index.html` con doppio clic non parte).
 
 ```bash
 python3 -m http.server 8000
@@ -44,34 +53,41 @@ python3 -m http.server 8000
 
 ## Ricevere le richieste su misura via email (con il PDF)
 
-L'invio usa [FormSubmit](https://formsubmit.co), gratuito e senza registrazione, che accetta allegati fino a 10 MB.
+L'invio usa [FormSubmit](https://formsubmit.co), gratuito, che accetta allegati.
 
 1. In `js/config.js` scrivi l'email del laboratorio in `emailRichieste`.
 2. Pubblica il sito e invia una richiesta di prova dal sito pubblicato.
 3. FormSubmit manda un'email di attivazione a quell'indirizzo: conferma il link.
-4. Da quel momento ogni richiesta arriva con la scheda PDF allegata e i dati anche nel corpo dell'email. "Rispondi" scrive direttamente al cliente.
-
-Facoltativo: dopo l'attivazione FormSubmit indica un codice alias; incollalo in `aliasFormSubmit` per non mostrare l'email nel codice del sito.
+4. Da quel momento ogni richiesta arriva con la scheda PDF allegata.
 
 Finché `emailRichieste` è vuoto il configuratore funziona in **modalità dimostrativa**: crea e scarica il PDF ma non invia nulla.
 
-## Aggiornare i contenuti
+## Aggiornare i gioielli
 
-- **Gioielli**: in `js/data.js`, nell'elenco `gioielli`. Ogni gioiello ha nome, categoria, materiali, descrizione, dettagli, prezzo (vuoto = "Prezzo su richiesta"), `pezzoUnico` e `foto`.
-- **Foto vere**: carica le immagini in `assets/img/gioielli/` (formato verticale 4:5, es. 1200 × 1500 px) e scrivi il percorso in `foto`, ad esempio `foto: "assets/img/gioielli/scoglio.jpg"`. Con più foto: `foto: ["...-1.jpg", "...-2.jpg"]`, e nel visore compaiono i pallini per passare dall'una all'altra. Senza foto si vede il disegno generato.
-- **Ritratto**: in `storia.foto` (es. `assets/img/coralliere.jpg`).
-- **Storia, fasi e tappe**: sempre in `js/data.js`.
-- **Contatti e social**: in `js/config.js`.
+Ogni gioiello in `js/data.js` ha una "ricetta" nel campo `arte`, da cui nasce il modello 3D:
+
+| Campo | Valori possibili |
+|---|---|
+| `tipo` | `anello`, `collana`, `orecchini`, `bracciale`, `ciondolo`, `spilla` |
+| `stile` | collana: `boule`, `fili`, `pendente` · orecchini: `goccia`, `pietra`, `rametto` · bracciale: `boule`, `rigido` · ciondolo: `cornetto`, `ramo`, `stella`, `pietra` · spilla: `ramo`, `fiore` |
+| `taglio` | per gli anelli: `cabochon`, `ovale`, `tondo`, `smeraldo` |
+| `pietra` | `corallo`, `corallo-rosa`, `zaffiro`, `smeraldo` |
+| `metallo` | `oro-giallo`, `oro-rosa`, `oro-bianco`, `argento` |
+| `contorno` | facoltativo: `diamanti`, `corallo`, `zaffiri`, `smeraldi` |
+
+Per aggiungere un gioiello copia un blocco esistente, cambia `id`, nome, testi e ricetta. La categoria decide in quale stanza compare.
+
+**Foto vere**: carica le immagini in `assets/img/gioielli/` e scrivi il percorso nel campo `foto` (anche più foto in elenco). Le foto compaiono nella scheda "Scopri il gioiello", sotto i dettagli; il modello 3D resta sul palcoscenico.
 
 > Tutti i testi, le date, l'indirizzo e i contatti attuali sono **di esempio**: vanno sostituiti con quelli veri. Anche l'informativa privacy è un testo di esempio da far verificare.
 
-## Accessibilità e prestazioni
+## Accessibilità e compatibilità
 
-- Navigazione completa da tastiera, focus visibile, visore e finestre con gestione del focus.
-- Con "riduci movimento" attivo nel sistema operativo le animazioni si fermano e il fondale resta statico.
-- L'animazione dell'apertura si mette in pausa quando non è visibile; jsPDF (420 KB) viene caricato solo quando qualcuno invia una richiesta.
+- Tutto si usa anche da tastiera: frecce per sfogliare, Esc per chiudere menu e schede, focus sempre visibile.
+- Con "riduci movimento" attivo il velo diventa una dissolvenza breve, il corallo non cresce e i gioielli non ruotano da soli.
+- Nei browser senza WebGL il palcoscenico mostra le illustrazioni SVG al posto dei modelli 3D.
 - Font e librerie sono ospitati nel sito: nessuna chiamata a Google Fonts o a CDN esterni.
 
 ## Licenze
 
-GSAP (incluso ScrollTrigger e Flip) è gratuito anche per uso commerciale secondo la licenza standard di GreenSock. Lenis e jsPDF sono distribuiti con licenza MIT. Bodoni Moda e Jost sono font con licenza SIL Open Font License.
+three.js e jsPDF: licenza MIT. GSAP: gratuito anche per uso commerciale secondo la licenza standard di GreenSock. Bodoni Moda e Jost: SIL Open Font License.
