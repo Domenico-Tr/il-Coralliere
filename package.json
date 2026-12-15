@@ -1,0 +1,13 @@
+{
+  "name": "il-coralliere",
+  "version": "4.0.0",
+  "private": true,
+  "description": "Sito vetrina de Il Coralliere. Il sito pubblicato non richiede build: serve solo se modifichi i file in src/.",
+  "scripts": {
+    "build": "esbuild src/sito.js --bundle --format=iife --minify --target=es2019 --legal-comments=none --outfile=js/sito.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "0.187.0"
+  }
+}
