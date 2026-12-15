@@ -26,7 +26,7 @@ const CONTATTI = ["Email", "Telefono", "WhatsApp"];
 const nomeDi = (lista, id) => { const x = lista.find((v) => v[0] === id); return x ? x[1] : ""; };
 const tipoDi = (id) => TIPI.find((t) => t.id === id) || TIPI[0];
 
-export function avviaMisura({ palco, esc, attiva }) {
+export function avviaMisura({ palco, esc, attiva, aggiorna }) {
   const form = $("#configuratore");
   const passi = $$(".passo", form);
   const tastiPassi = $$("#passi button");
@@ -91,7 +91,7 @@ export function avviaMisura({ palco, esc, attiva }) {
   let timerModello = null;
   function aggiornaModello() {
     clearTimeout(timerModello);
-    timerModello = setTimeout(() => { if (attiva()) palco.mostra(spec(), "gira"); }, 90);
+    timerModello = setTimeout(() => { if (attiva()) aggiorna(spec()); }, 90);
   }
 
   /* ---------- Riepilogo ---------- */
@@ -439,9 +439,6 @@ export function avviaMisura({ palco, esc, attiva }) {
     box.focus({ preventScroll: true });
     const pannello = box.closest(".misura-pannello");
     if (pannello) pannello.scrollTo({ top: 0, behavior: riduci ? "auto" : "smooth" });
-    if (attiva() && palco.giro) {
-      palco.giro.vx = 0.35;
-    }
   }
   $("#scarica-pdf").addEventListener("click", () => { if (ultimoPdf) scarica(ultimoPdf.blob, ultimoPdf.nome); });
   $("#nuova-richiesta").addEventListener("click", () => {

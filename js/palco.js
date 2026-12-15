@@ -54,11 +54,13 @@ export class Palco {
     this.oggetto = null;
     this.chiave = "";
     this.layoutCorrente = { x: 0.5, y: 0.5, h: 0.5 };
-    this.giro = { vel: 0.0035, trascina: false, vx: 0, vy: 0, inclinazione: 0, attivo: true };
+    this.giro = { vel: 0.0022, trascina: false, vx: 0, vy: 0, inclinazione: 0, attivo: true };
     this.tempo = 0;
     this.visibile = true;
     this.tonoScuro = false;
 
+    this.perso = false;
+    canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); this.perso = true; if (this.suPerdita) this.suPerdita(); });
     this.ridimensiona = this.ridimensiona.bind(this);
     window.addEventListener("resize", this.ridimensiona);
     this.ridimensiona();
@@ -126,37 +128,42 @@ export class Palco {
     this.ombra.scale.set(w * 1.25, w * 0.6, 1);
   }
 
-  /* Mostra un gioiello. modo: "gira" (sostituzione animata) o "subito" */
+  /* Mostra un gioiello. modo: "subito" oppure "entra" (comparsa morbida) */
   mostra(spec, modo) {
     const chiave = JSON.stringify(spec);
     if (chiave === this.chiave && this.oggetto) return Promise.resolve();
     this.chiave = chiave;
     const gen = (this.gen = (this.gen || 0) + 1);
-    const nuovo = costruisci(spec);
+    let nuovo;
+    try { nuovo = costruisci(spec); } catch (e) { console.error(e); return Promise.resolve(); }
     if (spec.senzaOmbra) nuovo.userData.senzaOmbra = true;
-    const vecchio = this.oggetto;
-    const animato = modo !== "subito" && gsap && !riduci && vecchio;
-    return new Promise((fatto) => {
-      const entra = () => {
-        if (gen !== this.gen) { libera(nuovo); fatto(); return; }
-        this.rotatore.children.slice().forEach((c) => { this.rotatore.remove(c); gsap && gsap.killTweensOf([c.scale, c.rotation]); libera(c); });
-        this.oggetto = nuovo;
-        this.rotatore.add(nuovo);
-        this.posizionaOmbra();
-        if (animato || (modo === "entra" && gsap && !riduci)) {
-          nuovo.scale.setScalar(0.001);
-          nuovo.rotation.y = -1.4;
-          gsap.to(nuovo.scale, { x: 1, y: 1, z: 1, duration: 0.95, ease: "back.out(1.5)" });
-          gsap.to(nuovo.rotation, { y: 0, duration: 1.3, ease: "power3.out", onComplete: fatto });
-          gsap.fromTo(this.ombra.material, { opacity: 0 }, { opacity: 0.6, duration: 0.8 });
-        } else fatto();
-      };
-      if (animato) {
-        gsap.to(vecchio.rotation, { y: vecchio.rotation.y + 1.6, duration: 0.42, ease: "power2.in" });
-        gsap.to(vecchio.scale, { x: 0.001, y: 0.001, z: 0.001, duration: 0.42, ease: "power2.in", onComplete: entra });
-        gsap.to(this.ombra.material, { opacity: 0, duration: 0.3 });
-      } else entra();
+    if (gen !== this.gen) { libera(nuovo); return Promise.resolve(); }
+    this.rotatore.children.slice().forEach((c) => {
+      this.rotatore.remove(c);
+      if (gsap) gsap.killTweensOf(c.scale);
+      libera(c);
     });
+    this.oggetto = nuovo;
+    this.rotatore.add(nuovo);
+    this.rotatore.rotation.set(0, 0.5, 0);
+    this.giro.inclinazione = 0;
+    this.giro.vx = 0;
+    this.posizionaOmbra();
+    if (modo === "entra" && gsap && !riduci) {
+      nuovo.scale.setScalar(0.92);
+      return new Promise((fatto) => gsap.to(nuovo.scale, { x: 1, y: 1, z: 1, duration: 0.8, ease: "power3.out", onComplete: fatto }));
+    }
+    return Promise.resolve();
+  }
+
+  /* Inquadra il gioiello dentro un elemento della pagina (la "finestra") */
+  inquadra(el, durata) {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return;
+    const W = window.innerWidth, H = window.innerHeight;
+    const lato = Math.min(r.height, r.width * 1.05);
+    this.applicaLayout({ x: (r.left + r.width / 2) / W, y: (r.top + r.height / 2) / H, h: (lato * 0.8) / H }, durata || 0);
   }
 
   crescita(v) {
@@ -197,7 +204,7 @@ export class Palco {
     requestAnimationFrame(this.ciclo);
     const dt = Math.min(0.05, (ora - this.ultimo) / 1000);
     this.ultimo = ora;
-    if (!this.visibile) return;
+    if (!this.visibile || this.perso) return;
     this.tempo += dt;
     if (!this.giro.trascina) {
       this.giro.vx *= 0.94;

@@ -1,4 +1,4 @@
-# Il Coralliere — sito vetrina (versione 2, "Le stanze")
+# Il Coralliere — sito vetrina
 
 Sito statico per il brand di gioielli **Il Coralliere**: corallo rosso del Mediterraneo, zaffiri, smeraldi, oro e argento.
 Funziona su GitHub Pages senza server e senza fasi di build.
@@ -9,14 +9,16 @@ Non è una pagina lunga da scorrere: è un'esperienza a **stanze** a tutto scher
 
 | Stanza | Indirizzo | Cosa succede |
 |---|---|---|
-| **Soglia** | `#/` | Un ramo di corallo in 3D cresce davanti a te. Scorri o clicca per entrare. |
-| **Collezioni** | `#/anelli`, `#/collane`, `#/orecchini`, `#/bracciali`, `#/ciondoli`, `#/spille` | Ogni categoria è una stanza. Il gioiello è in 3D: si trascina per ruotarlo, si sfoglia con la rotella, le frecce, la tastiera o il dito. Arrivati all'ultimo pezzo si passa da soli alla collezione successiva. "Scopri il gioiello" apre la scheda con descrizione e dettagli. Ogni gioiello ha il suo indirizzo, ad esempio `#/anelli/scoglio`. |
+| **Soglia** | `#/` | Il nome del laboratorio e un ramo di corallo in 3D che ruota lentamente. |
+| **Collezioni** | `#/anelli`, `#/collane`, `#/orecchini`, `#/bracciali`, `#/ciondoli`, `#/spille` | Ogni categoria è una stanza. Il gioiello è in 3D e si trascina per ruotarlo; si sfoglia con le frecce, con i nomi in basso o con i tasti ← →. "Scopri il gioiello" apre la scheda con descrizione e dettagli; "Prossima collezione" porta alla categoria successiva. Ogni gioiello ha il suo indirizzo, ad esempio `#/anelli/scoglio`. |
 | **Su misura** | `#/su-misura` | Il configuratore costruisce il gioiello in 3D mentre scegli. All'invio crea un PDF con la foto del modello 3D e lo manda per email al laboratorio. |
-| **La bottega** | `#/bottega` | Storia, fasi di lavorazione e tappe: il ramo di corallo cresce mentre leggi. |
+| **La bottega** | `#/bottega` | Storia, fasi di lavorazione e tappe, accanto a un ramo di corallo in 3D. |
 | **Contatti** | `#/contatti` | Email, telefono, WhatsApp, indirizzo, orari, social. |
 
-**Il menu** apre un indice a tutto schermo: passando sopra una collezione, il suo gioiello appare in anteprima.
-**Il velo**: ogni cambio di stanza passa attraverso un velo blu profondo che parte dal punto in cui hai cliccato, con un bordo di corallo incandescente, e si riapre sulla nuova stanza.
+**Il menu** apre un indice a tutto schermo: su computer, passando sopra una collezione il suo gioiello appare in anteprima.
+**Le transizioni** sono dissolvenze morbide: la stanza sfuma, il gioiello successivo compare con un leggero ingrandimento.
+
+Ogni stanza è impaginata a griglia: il testo e il gioiello 3D hanno ciascuno la propria area, quindi non si sovrappongono a nessuna dimensione dello schermo (verificato da telefono piccolo a schermo grande, anche in orizzontale).
 
 Il tasto "Indietro" del browser funziona, e ogni stanza ha un indirizzo che si può condividere.
 
@@ -27,10 +29,9 @@ index.html
 css/style.css
 js/config.js       ← email per le richieste, contatti, social
 js/data.js         ← catalogo, storia, fasi, tappe (tutti i testi)
-js/app.js          ← regia: stanze, menu, velo, navigazione
+js/app.js          ← regia: stanze, menu, transizioni, navigazione
 js/palco.js        ← palcoscenico 3D (luci, rotazione, foto per il PDF)
 js/gioielli3d.js   ← costruzione dei gioielli in 3D
-js/velo.js         ← lo shader del velo di transizione
 js/misura.js       ← configuratore, PDF ed email
 js/art.js          ← disegni SVG di riserva (per i browser senza WebGL)
 assets/vendor/     ← three.js, GSAP, jsPDF
@@ -40,7 +41,7 @@ assets/fonts/      ← Bodoni Moda e Jost (ospitati in locale)
 ## Pubblicazione su GitHub Pages
 
 1. Carica tutto il contenuto della cartella nella radice del repository (deve esserci `index.html` in cima).
-   Se il repository contiene già la prima versione, cancella i vecchi file o sostituiscili: le cartelle `css`, `js` e `assets` hanno file nuovi.
+   Se il repository contiene già una versione precedente, cancella prima i vecchi file: le cartelle `css`, `js` e `assets` hanno file diversi.
 2. **Settings → Pages → Build and deployment → Source: Deploy from a branch**, branch `main`, cartella `/ (root)`, **Save**.
 3. Dopo un paio di minuti il sito è online su `https://NOMEUTENTE.github.io/NOMEREPOSITORY/`.
 
@@ -84,7 +85,8 @@ Per aggiungere un gioiello copia un blocco esistente, cambia `id`, nome, testi e
 ## Accessibilità e compatibilità
 
 - Tutto si usa anche da tastiera: frecce per sfogliare, Esc per chiudere menu e schede, focus sempre visibile.
-- Con "riduci movimento" attivo il velo diventa una dissolvenza breve, il corallo non cresce e i gioielli non ruotano da soli.
+- Con "riduci movimento" attivo le dissolvenze sono istantanee e i gioielli non ruotano da soli.
+- Funziona anche dove il browser non permette di cambiare l'indirizzo (anteprime, iframe): in quel caso si naviga normalmente senza aggiornare la barra degli indirizzi.
 - Nei browser senza WebGL il palcoscenico mostra le illustrazioni SVG al posto dei modelli 3D.
 - Font e librerie sono ospitati nel sito: nessuna chiamata a Google Fonts o a CDN esterni.
 
